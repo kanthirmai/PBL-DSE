@@ -1,0 +1,418 @@
+1. Write a query for the HR department to produce the addresses of all the departments. Use the EMP and DEPT tables. Show the EMPNO, ENAME, SAL, DNAME and LOC in the output. Use a NATURAL JOIN to produce the results.
+
+solution:
+---------
+
+SQL> SELECT empno, ename, sal, dname, loc FROM emp NATURAL JOIN dept;
+
+     EMPNO ENAME             SAL DNAME          LOC
+---------- ---------- ---------- -------------- -------------
+      7369 SMITH             800 RESEARCH       DALLAS
+      7499 ALLEN            1600 SALES          CHICAGO
+      7521 WARD             1250 SALES          CHICAGO
+      7566 JONES            2975 RESEARCH       DALLAS
+      7654 MARTIN           1250 SALES          CHICAGO
+      7698 BLAKE            2850 SALES          CHICAGO
+      7782 CLARK            2450 ACCOUNTING     NEW YORK
+      7839 KING             5000 ACCOUNTING     NEW YORK
+      7844 TURNER           1500 SALES          CHICAGO
+      7876 ADAMS            1100 RESEARCH       DALLAS
+      7900 JAMES             950 SALES          CHICAGO
+
+     EMPNO ENAME             SAL DNAME          LOC
+---------- ---------- ---------- -------------- -------------
+      7902 FORD             3000 RESEARCH       DALLAS
+      7934 MILLER           1300 ACCOUNTING     NEW YORK
+      7788 SCOTT            3000 RESEARCH       DALLAS
+
+14 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2. The HR department needs a report of all employees. Write a query to display the JOB, MGR, SAL, COMM, DNAME of employees whose JOB is SALESMAN.
+
+solution:
+---------
+
+SQL> SELECT job, mgr, sal, comm, dname
+     FROM emp
+     JOIN dept
+     ON emp.deptno = dept.deptno
+     WHERE job = 'SALESMAN';
+
+JOB              MGR        SAL       COMM DNAME
+--------- ---------- ---------- ---------- --------------
+SALESMAN        7698       1600        300 SALES
+SALESMAN        7698       1250        500 SALES
+SALESMAN        7698       1250       1400 SALES
+SALESMAN        7698       1500          0 SALES
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+3. The HR department needs a report of employees in LOC DALLAS. Display the ENAME, JOB, DEPTNO, and DNAME for all employees who work in DALLAS. 
+
+solution:
+---------
+
+SQL> SELECT ename, job, emp.deptno, dname
+     FROM emp
+     JOIN dept
+     ON emp.deptno = dept.deptno
+     WHERE loc = 'DALLAS';
+
+ENAME      JOB           DEPTNO DNAME
+---------- --------- ---------- --------------
+SMITH      CLERK             20 RESEARCH
+JONES      MANAGER           20 RESEARCH
+ADAMS      CLERK             20 RESEARCH
+FORD       ANALYST           20 RESEARCH
+SCOTT      ANALYST           20 RESEARCH
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+4. Create a report to display employees' name and employee number along with their manager's name and manager number. Label the columns Employee, Emp#, Manager, and Mgr#, respectively.
+
+solution:
+---------
+
+SQL> SELECT e.ename AS Employee,
+            e.empno AS "Emp#",
+            m.ename AS Manager,
+            m.empno AS "Mgr#"
+     FROM emp e
+     JOIN emp m
+     ON e.mgr = m.empno;
+
+EMPLOYEE         Emp# MANAGER          Mgr#
+---------- ---------- ---------- ----------
+FORD             7902 JONES            7566
+SCOTT            7788 JONES            7566
+ALLEN            7499 BLAKE            7698
+WARD             7521 BLAKE            7698
+MARTIN           7654 BLAKE            7698
+TURNER           7844 BLAKE            7698
+JAMES            7900 BLAKE            7698
+MILLER           7934 CLARK            7782
+JONES            7566 KING             7839
+BLAKE            7698 KING             7839
+CLARK            7782 KING             7839
+
+EMPLOYEE         Emp# MANAGER          Mgr#
+---------- ---------- ---------- ----------
+SMITH            7369 FORD             7902
+ADAMS            7876 SCOTT            7788
+
+13 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+5. Modify the previous query to display all employees including KING, who has no manager. Order the results by employee number.
+
+solution:
+---------
+
+SQL> SELECT e.ename AS Employee,
+            e.empno AS "Emp#",
+            m.ename AS Manager,
+            m.empno AS "Mgr#"
+     FROM emp e
+     LEFT OUTER JOIN emp m
+     ON e.mgr = m.empno
+     ORDER BY e.empno;
+
+EMPLOYEE         Emp# MANAGER          Mgr#
+---------- ---------- ---------- ----------
+SMITH            7369 FORD             7902
+ALLEN            7499 BLAKE            7698
+WARD             7521 BLAKE            7698
+JONES            7566 KING             7839
+MARTIN           7654 BLAKE            7698
+BLAKE            7698 KING             7839
+CLARK            7782 KING             7839
+SCOTT            7788 JONES            7566
+KING             7839
+TURNER           7844 BLAKE            7698
+ADAMS            7876 SCOTT            7788
+
+EMPLOYEE         Emp# MANAGER          Mgr#
+---------- ---------- ---------- ----------
+JAMES            7900 BLAKE            7698
+FORD             7902 JONES            7566
+MILLER           7934 CLARK            7782
+
+14 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+6. The HR department needs a report on job grades and salaries. First show the structure of the SALGRADE table. Then create a query that displays the employee name, job, department name, salary, and grade for all employees.
+
+solution:
+---------
+
+SQL> CREATE TABLE salgrade (grade NUMBER, losal NUMBER, hisal NUMBER);
+
+Table created.
+
+SQL> INSERT INTO salgrade VALUES (1, 700, 1200);
+
+1 row created.
+
+SQL> INSERT INTO salgrade VALUES (2, 1201, 1400);
+
+1 row created.
+
+SQL> INSERT INTO salgrade VALUES (3, 1401, 2000);
+
+1 row created.
+
+SQL> INSERT INTO salgrade VALUES (4, 2001, 3000);
+
+1 row created.
+
+SQL> INSERT INTO salgrade VALUES (5, 3001, 9999);
+
+1 row created.
+
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> DESC salgrade;
+
+ Name                                      Null?    Type
+ ----------------------------------------- -------- ----------------------------
+ GRADE                                              NUMBER
+ LOSAL                                              NUMBER
+ HISAL                                              NUMBER
+
+SQL> SELECT e.ename,
+            e.job,
+            d.dname,
+            e.sal,
+            s.grade
+     FROM emp e
+     JOIN dept d
+     ON e.deptno = d.deptno
+     JOIN salgrade s
+     ON e.sal BETWEEN s.losal AND s.hisal;
+
+ENAME      JOB       DNAME                 SAL      GRADE
+---------- --------- -------------- ---------- ----------
+MILLER     CLERK     ACCOUNTING           1300          2
+CLARK      MANAGER   ACCOUNTING           2450          4
+KING       PRESIDENT ACCOUNTING           5000          5
+SMITH      CLERK     RESEARCH              800          1
+ADAMS      CLERK     RESEARCH             1100          1
+JONES      MANAGER   RESEARCH             2975          4
+FORD       ANALYST   RESEARCH             3000          4
+SCOTT      ANALYST   RESEARCH             3000          4
+JAMES      CLERK     SALES                 950          1
+WARD       SALESMAN  SALES                1250          2
+MARTIN     SALESMAN  SALES                1250          2
+
+ENAME      JOB       DNAME                 SAL      GRADE
+---------- --------- -------------- ---------- ----------
+ALLEN      SALESMAN  SALES                1600          3
+TURNER     SALESMAN  SALES                1500          3
+BLAKE      MANAGER   SALES                2850          4
+
+14 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+7. Display the ENAME and DNAME of all the employees. Also display those department names which do not have any employees working.
+
+solution:
+---------
+
+SQL> SELECT ename, dname
+     FROM emp
+     RIGHT OUTER JOIN dept
+     ON emp.deptno = dept.deptno;
+
+ENAME      DNAME
+---------- --------------
+SMITH      RESEARCH
+ALLEN      SALES
+WARD       SALES
+JONES      RESEARCH
+MARTIN     SALES
+BLAKE      SALES
+CLARK      ACCOUNTING
+KING       ACCOUNTING
+TURNER     SALES
+ADAMS      RESEARCH
+JAMES      SALES
+
+ENAME      DNAME
+---------- --------------
+FORD       RESEARCH
+MILLER     ACCOUNTING
+SCOTT      RESEARCH
+           OPERATIONS
+
+15 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+8. The HR department needs to find the names and hire dates for all employees who were hired before their managers, along with their managers' names and hire dates.
+
+solution:
+---------
+
+SQL> SELECT e.ename,
+            e.hiredate,
+            m.ename AS Manager,
+            m.hiredate
+     FROM emp e
+     JOIN emp m
+     ON e.mgr = m.empno
+     WHERE e.hiredate < m.hiredate;
+
+ENAME      HIREDATE  MANAGER    HIREDATE
+---------- --------- ---------- ---------
+ALLEN      20-FEB-81 BLAKE      01-MAY-81
+WARD       22-FEB-81 BLAKE      01-MAY-81
+JONES      02-APR-81 KING       17-NOV-81
+BLAKE      01-MAY-81 KING       17-NOV-81
+CLARK      09-JUN-81 KING       17-NOV-81
+SMITH      17-DEC-80 FORD       03-DEC-81
+
+6 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+9. Display the EMPNO, ENAME, DNAME, LOC of those employees who are working as CLERK. Use the USING clause.
+
+solution:
+---------
+
+SQL> SELECT empno, ename, dname, loc
+     FROM emp
+     JOIN dept
+     USING (deptno)
+     WHERE job = 'CLERK';
+
+     EMPNO ENAME      DNAME          LOC
+---------- ---------- -------------- -------------
+      7934 MILLER     ACCOUNTING     NEW YORK
+      7369 SMITH      RESEARCH       DALLAS
+      7876 ADAMS      RESEARCH       DALLAS
+      7900 JAMES      SALES          CHICAGO
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+10. Display the ENAME, SAL, MGR, DNAME of employees whose salary is more than 2000. Use the ON clause.
+
+solution:
+---------
+
+SQL> SELECT ename, sal, mgr, dname
+     FROM emp
+     JOIN dept
+     ON emp.deptno = dept.deptno
+     WHERE sal > 2000;
+
+ENAME             SAL        MGR DNAME
+---------- ---------- ---------- --------------
+JONES            2975       7839 RESEARCH
+BLAKE            2850       7839 SALES
+CLARK            2450       7839 ACCOUNTING
+KING             5000            ACCOUNTING
+FORD             3000       7566 RESEARCH
+SCOTT            3000       7566 RESEARCH
+
+6 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+11. Display the EMPNO, ENAME, JOB, DEPTNO, DNAME, LOC of employees. Use LEFT OUTER JOIN.
+
+solution:
+---------
+
+SQL> SELECT empno, ename, job, emp.deptno, dname, loc
+     FROM emp
+     LEFT OUTER JOIN dept
+     ON emp.deptno = dept.deptno;
+
+     EMPNO ENAME      JOB           DEPTNO DNAME          LOC
+---------- ---------- --------- ---------- -------------- -------------
+      7782 CLARK      MANAGER           10 ACCOUNTING     NEW YORK
+      7839 KING       PRESIDENT         10 ACCOUNTING     NEW YORK
+      7934 MILLER     CLERK             10 ACCOUNTING     NEW YORK
+      7369 SMITH      CLERK             20 RESEARCH       DALLAS
+      7566 JONES      MANAGER           20 RESEARCH       DALLAS
+      7876 ADAMS      CLERK             20 RESEARCH       DALLAS
+      7902 FORD       ANALYST           20 RESEARCH       DALLAS
+      7788 SCOTT      ANALYST           20 RESEARCH       DALLAS
+      7499 ALLEN      SALESMAN          30 SALES          CHICAGO
+      7521 WARD       SALESMAN          30 SALES          CHICAGO
+      7654 MARTIN     SALESMAN          30 SALES          CHICAGO
+
+     EMPNO ENAME      JOB           DEPTNO DNAME          LOC
+---------- ---------- --------- ---------- -------------- -------------
+      7698 BLAKE      MANAGER           30 SALES          CHICAGO
+      7844 TURNER     SALESMAN          30 SALES          CHICAGO
+      7900 JAMES      CLERK             30 SALES          CHICAGO
+
+14 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+12. Display the ENAME, DNAME of employees. Use RIGHT OUTER JOIN.
+
+solution:
+---------
+
+SQL> SELECT ename, dname
+     FROM emp
+     RIGHT OUTER JOIN dept
+     ON emp.deptno = dept.deptno;
+
+ENAME      DNAME
+---------- --------------
+SMITH      RESEARCH
+ALLEN      SALES
+WARD       SALES
+JONES      RESEARCH
+MARTIN     SALES
+BLAKE      SALES
+CLARK      ACCOUNTING
+KING       ACCOUNTING
+TURNER     SALES
+ADAMS      RESEARCH
+JAMES      SALES
+
+ENAME      DNAME
+---------- --------------
+FORD       RESEARCH
+MILLER     ACCOUNTING
+SCOTT      RESEARCH
+           OPERATIONS
+
+15 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+13. Display the EMPNO, DNAME, LOC of employees. Use FULL OUTER JOIN.
+
+solution:
+---------
+
+SQL> SELECT empno, dname, loc
+     FROM emp
+     FULL OUTER JOIN dept
+     ON emp.deptno = dept.deptno;
+
+     EMPNO DNAME          LOC
+---------- -------------- -------------
+      7369 RESEARCH       DALLAS
+      7499 SALES          CHICAGO
+      7521 SALES          CHICAGO
+      7566 RESEARCH       DALLAS
+      7654 SALES          CHICAGO
+      7698 SALES          CHICAGO
+      7782 ACCOUNTING     NEW YORK
+      7839 ACCOUNTING     NEW YORK
+      7844 SALES          CHICAGO
+      7876 RESEARCH       DALLAS
+      7900 SALES          CHICAGO
+
+     EMPNO DNAME          LOC
+---------- -------------- -------------
+      7902 RESEARCH       DALLAS
+      7934 ACCOUNTING     NEW YORK
+      7788 RESEARCH       DALLAS
+           OPERATIONS     BOSTON
+
+15 rows selected.
+
+

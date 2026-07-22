@@ -1,0 +1,326 @@
+1. Display ENAME, SAL, COMM of employees who earn commission. Sort by Salary and Commission in descending order using column positions.
+
+solution:
+---------
+
+SQL> SELECT ENAME, SAL, COMM FROM EMP WHERE COMM IS NOT NULL ORDER BY 2 DESC, 3 DESC;
+
+ENAME             SAL       COMM
+---------- ---------- ----------
+ALLEN            1600        300
+TURNER           1500          0
+MARTIN           1250       1400
+WARD             1250        500
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+2. Display all unique job codes from the EMP table.
+
+solution:
+---------
+
+SQL> SELECT DISTINCT JOB FROM EMP;
+
+JOB
+---------
+CLERK
+SALESMAN
+MANAGER
+PRESIDENT
+ANALYST
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+3. Display EMPNO, ENAME, JOB, HIREDATE with column aliases Emp #, Employee, Job, Hire Date.
+
+solution:
+----------
+
+SQL> SELECT EMPNO AS "Emp #", ENAME AS "Employee",  JOB AS "Job",   HIREDATE AS "Hire Date"  FROM EMP;
+
+     Emp # Employee   Job       Hire Date
+---------- ---------- --------- ---------
+      7369 SMITH      CLERK     17-DEC-80
+      7499 ALLEN      SALESMAN  20-FEB-81
+      7521 WARD       SALESMAN  22-FEB-81
+      7566 JONES      MANAGER   02-APR-81
+      7654 MARTIN     SALESMAN  28-SEP-81
+      7698 BLAKE      MANAGER   01-MAY-81
+      7782 CLARK      MANAGER   09-JUN-81
+      7839 KING       PRESIDENT 17-NOV-81
+      7844 TURNER     SALESMAN  08-SEP-81
+      7876 ADAMS      CLERK     23-MAY-87
+      7900 JAMES      CLERK     03-DEC-81
+
+     Emp # Employee   Job       Hire Date
+---------- ---------- --------- ---------
+      7902 FORD       ANALYST   03-DEC-81
+      7934 MILLER     CLERK     23-JAN-82
+      7788 SCOTT      ANALYST   19-APR-87
+
+14 rows selected.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+4. Display last name concatenated with job, separated by a comma and space. Alias: Employee and Title.
+
+solution:
+---------
+
+SQL> SELECT ENAME || ', ' || JOB AS "Employee and Title" FROM EMP;
+
+Employee and Title
+---------------------
+SMITH, CLERK
+ALLEN, SALESMAN
+WARD, SALESMAN
+JONES, MANAGER
+MARTIN, SALESMAN
+BLAKE, MANAGER
+CLARK, MANAGER
+KING, PRESIDENT
+TURNER, SALESMAN
+ADAMS, CLERK
+JAMES, CLERK
+
+Employee and Title
+---------------------
+FORD, ANALYST
+MILLER, CLERK
+SCOTT, ANALYST
+
+14 rows selected.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+5. Display ENAME, JOB, HIREDATE, MGR separated by commas. Alias: THE_OUTPUT.
+
+solution:
+---------
+
+SQL> SELECT ENAME || ', ' || JOB || ', ' || HIREDATE || ', ' || MGR AS THE_OUTPUT FROM EMP;
+
+THE_OUTPUT
+--------------------------------------------------------------------------------
+SMITH, CLERK, 17-DEC-80, 7902
+ALLEN, SALESMAN, 20-FEB-81, 7698
+WARD, SALESMAN, 22-FEB-81, 7698
+JONES, MANAGER, 02-APR-81, 7839
+MARTIN, SALESMAN, 28-SEP-81, 7698
+BLAKE, MANAGER, 01-MAY-81, 7839
+CLARK, MANAGER, 09-JUN-81, 7839
+KING, PRESIDENT, 17-NOV-81,
+TURNER, SALESMAN, 08-SEP-81, 7698
+ADAMS, CLERK, 23-MAY-87, 7788
+JAMES, CLERK, 03-DEC-81, 7698
+
+THE_OUTPUT
+--------------------------------------------------------------------------------
+FORD, ANALYST, 03-DEC-81, 7566
+MILLER, CLERK, 23-JAN-82, 7782
+SCOTT, ANALYST, 19-APR-87, 7566
+
+14 rows selected.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+6. Display ENAME, JOB, HIREDATE for employees SCOTT or TURNER. Order by HIREDATE.
+
+solution:
+---------
+
+SQL> SELECT ENAME, JOB, HIREDATE FROM EMP WHERE ENAME IN ('SCOTT', 'TURNER') ORDER BY HIREDATE;
+
+ENAME      JOB       HIREDATE
+---------- --------- ---------
+TURNER     SALESMAN  08-SEP-81
+SCOTT      ANALYST   19-APR-87
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+7. Display ENAME and DEPTNO for employees in departments 20 or 30. Sort by ENAME.
+
+solution:
+---------
+
+SQL> SELECT ENAME, DEPTNO FROM EMP WHERE DEPTNO IN (20, 30) ORDER BY ENAME;
+
+ENAME          DEPTNO
+---------- ----------
+ADAMS              20
+ALLEN              30
+BLAKE              30
+FORD               20
+JAMES              30
+JONES              20
+MARTIN             30
+SCOTT              20
+SMITH              20
+TURNER             30
+WARD               30
+
+11 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+8. Display employee name and salary for employees earning between 2000 and 3000 and in department 20 or 30. Aliases: Employee, Monthly Salary.
+
+solution:
+----------
+
+SQL> SELECT ENAME AS "Employee", SAL AS "Monthly Salary" FROM EMP WHERE SAL BETWEEN 2000 AND 3000 AND DEPTNO IN (20, 30);
+
+Employee   Monthly Salary
+---------- --------------
+JONES                2975
+BLAKE                2850
+FORD                 3000
+SCOTT                3000
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+9. Display last name and hire date of employees hired in 1981.
+
+solution:
+---------
+
+SQL> SELECT ENAME, HIREDATE FROM EMP  WHERE HIREDATE BETWEEN '01-JAN-81' AND '31-DEC-81';
+
+ENAME      HIREDATE
+---------- ---------
+ALLEN      20-FEB-81
+WARD       22-FEB-81
+JONES      02-APR-81
+MARTIN     28-SEP-81
+BLAKE      01-MAY-81
+CLARK      09-JUN-81
+KING       17-NOV-81
+TURNER     08-SEP-81
+JAMES      03-DEC-81
+FORD       03-DEC-81
+
+10 rows selected.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+10. Prompt user for salary and display ENAME and SAL.
+
+solution:
+---------
+
+SQL> SELECT ENAME, SAL FROM EMP WHERE SAL > &SALARY;
+Enter value for salary: 2000
+old   1: SELECT ENAME, SAL FROM EMP WHERE SAL > &SALARY
+new   1: SELECT ENAME, SAL FROM EMP WHERE SAL > 2000
+
+ENAME             SAL
+---------- ----------
+JONES            2975
+BLAKE            2850
+CLARK            2450
+KING             5000
+FORD             3000
+SCOTT            3000
+
+6 rows selected.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+11. Display last name and job of employees who do not have a manager.
+
+solution:
+----------
+
+SQL> SELECT ENAME, JOB FROM EMP  WHERE MGR IS NULL;
+
+ENAME      JOB
+---------- ---------
+KING       PRESIDENT
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+12. Prompt for Manager ID and display EMPNO, ENAME, SAL, DEPTNO. Allow sorting by selected column.
+
+solution:
+---------
+
+SQL> SELECT EMPNO, ENAME, SAL, DEPTNO FROM EMP WHERE MGR = &MANAGER_ID ORDER BY &SORT_COLUMN;
+Enter value for manager_id: 7698
+Enter value for sort_column: ENAME
+old   1: SELECT EMPNO, ENAME, SAL, DEPTNO FROM EMP WHERE MGR = &MANAGER_ID ORDER BY &SORT_COLUMN
+new   1: SELECT EMPNO, ENAME, SAL, DEPTNO FROM EMP WHERE MGR = 7698 ORDER BY ENAME
+
+     EMPNO ENAME             SAL     DEPTNO
+---------- ---------- ---------- ----------
+      7499 ALLEN            1600         30
+      7900 JAMES             950         30
+      7654 MARTIN           1250         30
+      7844 TURNER           1500         30
+      7521 WARD             1250         30
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+13. Prompt for Manager ID and display EMPNO, ENAME, SAL, DEPTNO. Allow sorting by selected column.
+
+solution:
+---------
+
+SQL> SELECT EMPNO, ENAME, SAL, DEPTNO FROM EMP WHERE MGR = &MGR_ID ORDER BY &COLUMN_NAME;
+Enter value for mgr_id: 7698
+Enter value for column_name: SAL
+old   1: SELECT EMPNO, ENAME, SAL, DEPTNO FROM EMP WHERE MGR = &MGR_ID ORDER BY &COLUMN_NAME
+new   1: SELECT EMPNO, ENAME, SAL, DEPTNO FROM EMP WHERE MGR = 7698 ORDER BY SAL
+
+     EMPNO ENAME             SAL     DEPTNO
+---------- ---------- ---------- ----------
+      7900 JAMES             950         30
+      7521 WARD             1250         30
+      7654 MARTIN           1250         30
+      7844 TURNER           1500         30
+      7499 ALLEN            1600         30
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+14. Display employee names where the third letter is A.
+
+solution:
+----------
+
+SQL> SELECT ENAME FROM EMP WHERE ENAME LIKE '__A%';
+
+ENAME
+----------
+BLAKE
+CLARK
+ADAMS
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+15. Display last names of employees who have both A and S in their names.
+
+solution:
+---------
+
+SQL> SELECT ENAME FROM EMP WHERE ENAME LIKE '%A%' AND ENAME LIKE '%S%';
+
+ENAME
+----------
+ADAMS
+JAMES
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+16. Display ENAME, JOB, SAL for employees whose job is CLERK and salary is 800, 950, or 1300.
+
+solution:
+----------
+
+SQL> SELECT ENAME, JOB, SAL FROM EMP WHERE JOB = 'CLERK' AND SAL IN (800, 950, 1300);
+
+ENAME      JOB              SAL
+---------- --------- ----------
+SMITH      CLERK            800
+JAMES      CLERK            950
+MILLER     CLERK           1300
+
+

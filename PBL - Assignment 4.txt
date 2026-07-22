@@ -1,0 +1,122 @@
+1. Find the highest, lowest, sum, and average salary of all employees. Label the columns 
+
+solution:
+---------
+
+SQL> SELECT MAX(sal) AS Maximum,
+            MIN(sal) AS Minimum,
+            SUM(sal) AS Sum,
+            ROUND(AVG(sal)) AS Average FROM emp;
+
+   MAXIMUM    MINIMUM        SUM    AVERAGE
+---------- ---------- ---------- ----------
+      5000        800      29025       2073
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2. Maximum, Minimum, Sum, and Average, respectively. Round your results to the nearest whole number.
+
+solution:
+---------
+
+SQL> SELECT ROUND(MAX(sal)) AS Maximum,
+            ROUND(MIN(sal)) AS Minimum,
+            ROUND(SUM(sal)) AS Sum,
+            ROUND(AVG(sal)) AS Average FROM emp;
+
+   MAXIMUM    MINIMUM        SUM    AVERAGE
+---------- ---------- ---------- ----------
+      5000        800      29025       2073
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+3. Modify the above query to display the minimum, maximum, sum, and average salary for each job type.
+
+solution:
+---------
+
+SQL> SELECT job,
+            MIN(sal) AS Minimum,
+            MAX(sal) AS Maximum,
+            SUM(sal) AS Sum,
+            ROUND(AVG(sal)) AS Average FROM emp GROUP BY job;
+
+JOB          MINIMUM    MAXIMUM        SUM    AVERAGE
+--------- ---------- ---------- ---------- ----------
+CLERK            800       1300       4150       1038
+SALESMAN        1250       1600       5600       1400
+MANAGER         2450       2975       8275       2758
+PRESIDENT       5000       5000       5000       5000
+ANALYST         3000       3000       6000       3000
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+4. Write a query to display the number of people with the same job.
+
+solution:
+---------
+
+SQL> SELECT job, COUNT(*) AS Total_Employees FROM emp GROUP BY job;
+
+JOB       TOTAL_EMPLOYEES
+--------- ---------------
+CLERK                   4
+SALESMAN                4
+MANAGER                 3
+PRESIDENT               1
+ANALYST                 2
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+5. Determine the number of managers without listing them. Label the column Number of Managers.
+
+solution:
+---------
+
+SQL> SELECT COUNT(DISTINCT mgr) AS "Number of Managers" FROM emp;
+
+Number of Managers
+------------------
+                 6
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+6. Find the difference between the highest and lowest salaries. Label the column DIFFERENCE.
+
+solution:
+---------
+
+SQL> SELECT MAX(sal) - MIN(sal) AS DIFFERENCE FROM emp;
+
+DIFFERENCE
+----------
+      4200
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+7. Create a report to display the manager number and the salary of the lowest-paid employee for that manager. Exclude anyone whose manager is not known. Exclude any groups where the minimum salary is $2000 or less. Sort the output in descending order of salary.
+
+solution:
+---------
+
+SQL> SELECT mgr,
+            MIN(sal) AS Lowest_Salary
+            FROM emp
+            WHERE mgr IS NOT NULL
+            GROUP BY mgr
+            HAVING MIN(sal) > 2000 ORDER BY Lowest_Salary DESC;
+
+       MGR LOWEST_SALARY
+---------- -------------
+      7566          3000
+      7839          2450
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+8. Create a query to display the total number of employees and, of that total, the number of employees hired in 1980, 1981, and 1982. Create appropriate column headings.
+
+solution:
+---------
+
+SQL> SELECT COUNT(*) AS "Total Employees",
+            SUM(DECODE(TO_CHAR(hiredate,'YYYY'),'1980',1,0)) AS "1980",
+            SUM(DECODE(TO_CHAR(hiredate,'YYYY'),'1981',1,0)) AS "1981",
+            SUM(DECODE(TO_CHAR(hiredate,'YYYY'),'1982',1,0)) AS "1982"
+            FROM emp;
+
+Total Employees       1980       1981       1982
+--------------- ---------- ---------- ----------
+             14          1         10          1

@@ -1,0 +1,97 @@
+1. Create a matrix query to display the job, the salary for that job based on department number, and the total salary for that job, for departments 10, 20, and 30, giving each column an appropriate heading.
+
+solution:
+---------
+
+SQL> SELECT job,
+            SUM(DECODE(deptno, 10, sal, 0)) AS DEPT10,
+            SUM(DECODE(deptno, 20, sal, 0)) AS DEPT20,
+            SUM(DECODE(deptno, 30, sal, 0)) AS DEPT30,
+            SUM(sal) AS TOTAL
+            FROM emp GROUP BY job;
+
+JOB           DEPT10     DEPT20     DEPT30      TOTAL
+--------- ---------- ---------- ---------- ----------
+CLERK           1300       1900        950       4150
+SALESMAN           0          0       5600       5600
+MANAGER         2450       2975       2850       8275
+PRESIDENT       5000          0          0       5000
+ANALYST            0       6000          0       6000
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2. Using the SET operator, display the DEPTNO, SUM(SAL) for each department, JOB, SUM(SAL) for each job, and the total salary.
+
+solution:
+---------
+
+SQL> SELECT TO_CHAR(deptno) AS Department,
+  2         NULL AS Job,
+  3         SUM(sal) AS Total_Salary
+  4  FROM emp
+  5  GROUP BY deptno
+  6  UNION
+  7  SELECT NULL,
+  8         job,
+  9         SUM(sal)
+ 10  FROM emp
+ 11  GROUP BY job
+ 12  UNION
+ 13  SELECT 'TOTAL',
+ 14         NULL,
+ 15         SUM(sal)
+ 16  FROM emp;
+
+DEPARTMENT                               JOB       TOTAL_SALARY
+---------------------------------------- --------- ------------
+20                                                        10875
+30                                                         9400
+10                                                         8750
+                                         CLERK             4150
+                                         SALESMAN          5600
+                                         MANAGER           8275
+                                         PRESIDENT         5000
+                                         ANALYST           6000
+TOTAL                                                     29025
+
+9 rows selected.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+3. Using the SET operator, display the JOB and DEPTNO of employees working in departments 20, 10, and 30 in that order.
+
+solution:
+---------
+
+
+SQL> SELECT job, deptno
+     FROM emp
+     WHERE deptno = 20
+     UNION ALL
+     SELECT job, deptno
+     FROM emp
+     WHERE deptno = 10
+     UNION ALL
+     SELECT job, deptno
+     FROM emp
+     WHERE deptno = 30;
+
+JOB           DEPTNO
+--------- ----------
+CLERK             20
+MANAGER           20
+CLERK             20
+ANALYST           20
+ANALYST           20
+MANAGER           10
+PRESIDENT         10
+CLERK             10
+SALESMAN          30
+SALESMAN          30
+SALESMAN          30
+
+JOB           DEPTNO
+--------- ----------
+MANAGER           30
+SALESMAN          30
+CLERK             30
+
+14 rows selected.
